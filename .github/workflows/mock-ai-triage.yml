@@ -1,0 +1,89 @@
+name: Requirement triage suggestions (mock)
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  suggest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Suggest classification for human review
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const issue = context.payload.issue;
+            const labels = issue.labels.map(label =>
+              typeof label === 'string' ? label : label.name
+            );
+            const categoryLabels = new Map([
+              ['feature', 'feature'],
+              ['type:feature', 'feature'],
+              ['use-case', 'use-case'],
+              ['type:use-case', 'use-case'],
+              ['bug', 'bug'],
+              ['type:bug', 'bug'],
+              ['non-functional', 'non-functional'],
+              ['type:supplementary', 'non-functional']
+            ]);
+            const priorityLabels = new Map([
+              ['priority:must', 'Must'],
+              ['priority:should', 'Should'],
+              ['priority:could', 'Could'],
+              ['priority:wont', "Won't"],
+              ['P0-Critical', 'Must'],
+              ['P1-High', 'Should'],
+              ['P2-Medium', 'Could'],
+              ['P3-Low', "Won't"]
+            ]);
+            const type = labels.map(label => categoryLabels.get(label)).find(Boolean) || 'unknown';
+            const priority = labels.map(label => priorityLabels.get(label)).find(Boolean) || 'unknown';
+            const evidence = labels.filter(label =>
+              categoryLabels.has(label) || priorityLabels.has(label)
+            );
+            const uncertainty = type === 'unknown' || priority === 'unknown'
+              ? 'high'
+              : 'low';
+            const suggestion = {
+              mode: 'deterministic-mock; no LLM was called',
+              type,
+              priority,
+              assignee_suggestion: null,
+              evidence,
+              uncertainty
+            };
+            const marker = '<!-- mock-requirement-triage -->';
+            const body = [
+              marker,
+              '### Triage suggestion (mock — human review required)',
+              'This deterministic label-based demo does not call an AI model and does not change issue labels, priority, or assignee.',
+              '',
+              '```json',
+              JSON.stringify(suggestion, null, 2),
+              '```'
+            ].join('\n');
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              per_page: 100
+            });
+            const existing = comments.find(comment => comment.body?.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body
+              });
+            }

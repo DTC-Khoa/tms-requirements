@@ -37,4 +37,6 @@
 - [Bảng traceability](docs/traceability-matrix.md)
 - [Issues mẫu](issues/)
 - [Script thiết lập GitHub](scripts/setup-github.ps1)
+- [Báo cáo bài thực hành Chương 5](reports/chapter05-reflections.md)
+- [Kế hoạch case study TMS](reports/tms-case-study-plan.md)
 
