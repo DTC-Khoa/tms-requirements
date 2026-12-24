@@ -16,6 +16,16 @@ if ($LASTEXITCODE -ne 0) {
     throw "Không truy cập được repository '$Repository'. Kiểm tra tên repo và quyền gh auth."
 }
 
+if ($CreateIssues) {
+    $existingIssues = gh issue list --repo $Repository --state all --limit 1 --json number | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 0) {
+        throw "Không thể kiểm tra issue hiện có trong '$Repository'."
+    }
+    if (@($existingIssues).Count -gt 0) {
+        throw "Không tạo issue để tránh trùng lặp: '$Repository' đã có issue. Chỉ dùng -CreateIssues trên repository chưa có issue."
+    }
+}
+
 $labels = @(
     @{ name = "feature"; color = "0E8A16"; description = "FEAT - Tính năng sản phẩm" },
     @{ name = "use-case"; color = "1D76DB"; description = "UC - Ca sử dụng" },
@@ -54,13 +64,26 @@ $milestones = @(
     @{ title = "Phase 3 - Advanced"; due = "2027-12-31"; description = "NEED-03 + FEAT-05" }
 )
 
+$existingMilestones = gh api "repos/$Repository/milestones?state=all&per_page=100" --jq '.[].title'
+if ($LASTEXITCODE -ne 0) {
+    throw "Không thể kiểm tra milestone hiện có trong '$Repository'."
+}
+
 foreach ($milestone in $milestones) {
+    if ($existingMilestones -contains $milestone.title) {
+        Write-Host "Milestone already exists: $($milestone.title)"
+        continue
+    }
+
     gh api `
         --method POST `
         "repos/$Repository/milestones" `
         -f "title=$($milestone.title)" `
         -f "description=$($milestone.description)" `
         -f "due_on=$($milestone.due)T23:59:59Z" | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        throw "Không thể tạo milestone '$($milestone.title)'."
+    }
 }
 
 if ($CreateIssues) {

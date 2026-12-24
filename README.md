@@ -34,7 +34,7 @@
 - Mỗi SUPL liên kết đến FEAT/UC liên quan.
 - PR phải mention ít nhất một issue bằng `Closes #<issue-number>`.
 
-- [Bảng traceability](/docs/traceability-matrix.md)
-- [Issues mẫu](/issues/)
-- [Script thiết lập GitHub](/scripts/setup-github.ps1)
+- [Bảng traceability](docs/traceability-matrix.md)
+- [Issues mẫu](issues/)
+- [Script thiết lập GitHub](scripts/setup-github.ps1)
 

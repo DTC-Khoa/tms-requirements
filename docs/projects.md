@@ -1,21 +1,25 @@
-# Thiết lập GitHub Project
+# GitHub Project hiện tại
 
-## Tạo project
-1. Mở repository trên GitHub.
-2. Chọn **Projects → New Project → Board**.
-3. Đặt tên `TMS — Requirement Tracker`.
+- Project: [TMS - Requirement Tracker](https://github.com/users/DTC-Khoa/projects/2)
+- Repository: [DTC-Khoa/tms-requirements](https://github.com/DTC-Khoa/tms-requirements)
+- Visibility: Public
 
-## Bảy trường cần cấu hình
-- Status: `Backlog`, `In Analysis`, `Specified`, `In Development`, `In Review`, `Done`
-- Priority: `P0-Critical`, `P1-High`, `P2-Medium`, `P3-Low`
-- NEED: `NEED-01`, `NEED-02`, `NEED-03`
-- FEAT ID: `FEAT-01` đến `FEAT-08`
-- UC ID: mã UC
-- FURPS+: `F`, `U`, `R`, `P`, `S`
-- Milestone: `Phase 1 — MVP`, `Phase 2 — Enhanced`, `Phase 3 — Advanced`
+## Status
+
+`Backlog` → `In Analysis` → `Specified` → `In Development` → `In Review` → `Done`
+
+## Theo dõi yêu cầu
+
+- Project dùng trường Priority có sẵn của GitHub.
+- NEED, FEAT, UC và FURPS+ được nhận diện bằng labels trên issue.
+- Ba milestone của repository là `Phase 1 - MVP`, `Phase 2 - Enhanced` và `Phase 3 - Advanced`.
+- Các issue mẫu được thêm vào Project; quan hệ NEED → FEAT → UC được thể hiện qua nội dung issue và task list.
 
 ## Workflow Project
-- Auto-add: issue có label `use-case`, `feature`, `non-functional` hoặc `change-request`.
-- Khi issue closed: move to `Done`.
-- Khi issue reopened: move to `In Analysis`.
+
+- Auto-add: tự thêm issue đang mở của repository, không lọc theo label.
+- Khi issue được đóng: chuyển Status sang `Done`.
+- Workflow tự thêm sub-issues cũng đang bật.
+
+Lưu ý: các giá trị phân loại được quản lý bằng labels; chúng chưa phải các trường tùy chỉnh riêng trên Project.
 

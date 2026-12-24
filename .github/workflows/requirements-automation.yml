@@ -20,7 +20,7 @@ jobs:
             await github.rest.issues.addLabels({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              issue_number: context.issue.issue_number,
+              issue_number: context.issue.number,
               labels: ['needs-analysis']
             });
 
@@ -31,7 +31,7 @@ jobs:
             await github.rest.issues.createComment({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              issue_number: context.issue.issue_number,
+              issue_number: context.issue.number,
               body: 'Cảm ơn đã tạo yêu cầu. Vui lòng điền đầy đủ FEAT ID (đối với UC/SUPL) và Acceptance Criteria trước khi chuyển sang trạng thái Specified.'
             });
 
