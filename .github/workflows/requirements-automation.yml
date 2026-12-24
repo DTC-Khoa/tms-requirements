@@ -1,0 +1,37 @@
+name: Requirements automation
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  label-and-welcome:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add needs-analysis unless issue is a bug
+        if: ${{ !contains(github.event.issue.labels.*.name, 'bug') }}
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.issue_number,
+              labels: ['needs-analysis']
+            });
+
+      - name: Add welcome guidance
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.issue_number,
+              body: 'Cảm ơn đã tạo yêu cầu. Vui lòng điền đầy đủ FEAT ID (đối với UC/SUPL) và Acceptance Criteria trước khi chuyển sang trạng thái Specified.'
+            });
+
